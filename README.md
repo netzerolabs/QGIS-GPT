@@ -2,7 +2,7 @@
 
 [![QGIS Version](https://img.shields.io/badge/QGIS-3.34%2B%20%7C%204.x-589632.svg?logo=qgis&logoColor=white)](https://qgis.org/)
 [![License: GPL v3+](https://img.shields.io/badge/License-GPL_v3+-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
-[![Version](https://img.shields.io/badge/version-1.1.10-orange.svg)](https://github.com/randyaswin/qgis-copilot/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-orange.svg)](https://github.com/randyaswin/qgis-copilot/releases)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Protocol: MCP](https://img.shields.io/badge/Protocol-MCP-8A2BE2.svg)](https://modelcontextprotocol.io/)
 
@@ -33,7 +33,7 @@ From a single prompt, the agent searches authentic open data, performs spatial a
 │              ▼                                     │                   │
 │  ┌───────────────────────┐         ┌───────────────┴────────────────┐  │
 │  │ QProcess CLI Runner   │         │ ToolServer (Local Socket)      │  │
-│  │ (agy / claude / etc.) │         │ • 70 Deep PyQGIS Tools         │  │
+│  │ (agy / claude / etc.) │         │ • 101 Deep PyQGIS Tools        │  │
 │  └───────────┬───────────┘         └───────────────▲────────────────┘  │
 └──────────────┼─────────────────────────────────────┼───────────────────┘
                │ stdio                               │ TCP (Auth Token)
@@ -55,6 +55,22 @@ Finished cartographic outputs created autonomously by QGIS Copilot from prompt t
 | <a href="docs/images/sample-transit-map.jpg"><img src="docs/images/sample-transit-map.jpg" alt="Urban Transit Map" width="280"/></a> | <a href="docs/images/sample-city-guide.jpg"><img src="docs/images/sample-city-guide.jpg" alt="City Guide Map" width="230"/></a> | <a href="docs/images/sample-tourism-guide.jpg"><img src="docs/images/sample-tourism-guide.jpg" alt="Tourism & Heritage Guide Map" width="280"/></a> |
 | *Multi-line railway styling, tramway routes, cased expressways, and station categorization.* | *Square wayfinding layout with landmark photos, bilingual subtitles, and city profile facts.* | *Multi-frame regional locator inset, UNESCO cosmological axis heritage corridor, categorized POIs, and summary callout panel.* |
 
+### 31 Editorial, Projection & 3D Cartographic Styles Showcase (`v1.2.0`)
+
+Generated autonomously with **Google Antigravity (`agy`)** — **`Orchestrator (Neon)`** (`gemini-pro-orchestrator-neon`) / **`Gemini Neon (Medium)`** (`gemini-4-neon-medium`) + **`gemini-flash-worker-agy`** (plus **`Nano Banana`** `image-generator` subagent for custom artwork/insets on maps `07`, `14`, `17`, `20`, `22`, and `30`). Click any preview or [**browse all 31 samples, copy-paste prompts, models, and honest data notes →**](docs/samples/README.md).
+
+| **05 · El Niño Spilhaus Grid** | **07 · Deep-Sea Anglerfish** | **14 · Tsunami Japan 3D** | **17 · Fault Istanbul 3D** |
+| :---: | :---: | :---: | :---: |
+| <a href="docs/samples/images/05_elnino_spilhaus.jpg"><img src="docs/samples/images/05_elnino_spilhaus.jpg" alt="El Nino Spilhaus Grid" width="185"/></a> | <a href="docs/samples/images/07_anglerfish.jpg"><img src="docs/samples/images/07_anglerfish.jpg" alt="Deep-Sea Anglerfish" width="185"/></a> | <a href="docs/samples/images/14_tsunami_japan.jpg"><img src="docs/samples/images/14_tsunami_japan.jpg" alt="Tsunami Monuments Japan" width="185"/></a> | <a href="docs/samples/images/17_fault_istanbul.jpg"><img src="docs/samples/images/17_fault_istanbul.jpg" alt="Fault Walking Toward Istanbul" width="220"/></a> |
+| *Curved 1.5° Spilhaus vector grid (`NOAA ERSST v5`).* | *6,000 GBIF records + Black Seadevil engraving (`Nano Banana`).* | *3D monoliths + isochrones + Grey Heron (`Nano Banana`).* | *Marmara DEM + lollipop pins + 3D coral fault coil (`Nano Banana`).* |
+
+| **20 · Atlantic Opening 3D** | **27 · The Lynx Follows** | **30 · Too High to Smell** | **31 · The Invisible Reach** |
+| :---: | :---: | :---: | :---: |
+| <a href="docs/samples/images/20_atlantic_opening.jpg"><img src="docs/samples/images/20_atlantic_opening.jpg" alt="Atlantic Opening 3D" width="185"/></a> | <a href="docs/samples/images/27_lynx_follows.jpg"><img src="docs/samples/images/27_lynx_follows.jpg" alt="The Lynx Follows" width="185"/></a> | <a href="docs/samples/images/30_too_high_smell.jpg"><img src="docs/samples/images/30_too_high_smell.jpg" alt="Too High to Smell" width="185"/></a> | <a href="docs/samples/images/31_fukushima_reach.jpg"><img src="docs/samples/images/31_fukushima_reach.jpg" alt="The Invisible Reach" width="185"/></a> |
+| *Soft ocean-peel rift + 4 cutaway cards (`Nano Banana`).* | *Smooth cycle glyphs + SVG lynx/hare key clock.* | *Orthographic SO₂ plume + illustrative MODIS-style inset (`Nano Banana`).* | *Pacific Albers plate + drift filaments + 3-col legend.* |
+
+> **Note:** All sample images in [`docs/samples/`](docs/samples/README.md) are original QGIS Copilot renders built on authentic public geodata (no third-party reference images included). Illustrative artwork insets and omitted private datasets are transparently disclosed.
+
 ---
 
 ## ✨ Key Capabilities
@@ -73,8 +89,8 @@ Layouts adapt to your domain theme. The agent never forces generic templates on 
 * **Public COGs & STAC Integration:** Stream Cloud-Optimized GeoTIFFs (Copernicus DEM 30m, ESA WorldCover, Sentinel-2, Landsat) on-the-fly via `/vsicurl/`.
 * **Keyless XYZ Basemaps:** Preconfigured with Esri Light Canvas, OpenStreetMap, Esri Satellite, CartoDB Positron, and Esri Topo.
 
-### 3. 🧠 61 GIS Domain Skills with Multilingual Smart Selection
-* **27 Custom Specialized Skills:** Cartographic symbology, label hierarchy (PAL engine), color theory & colorblind safety, thematic mapping (bivariate, dasymetric, cartograms), multiscale LOD generalization, disaster dashboards, network accessibility, landcover statistics, raster grid interpretation, RTRW urban zoning, multi-hazard modeling, watershed/SLR hydrology, and automated topology QA.
+### 3. 🧠 64 GIS Domain Skills with Multilingual Smart Selection
+* **30 Custom Specialized Skills:** Cartographic symbology, label hierarchy (PAL engine), color theory & colorblind safety, thematic mapping (bivariate, dasymetric, cartograms), multiscale LOD generalization, disaster dashboards, network accessibility, landcover statistics, raster grid interpretation, RTRW urban zoning, multi-hazard modeling, watershed/SLR hydrology, automated topology QA, editorial relief cartography, and Oğuzhan Köse cartography mastery.
 * **34 Vendored Open-Source Skills:** GeoAI spatial statistics, LiDAR point cloud processing, MCDA suitability analysis, remote sensing indices, and PostGIS spatial SQL.
 * **Smart Auto-Selection:** Powered by multi-word phrase matching, custom skill boost, and meta-orchestrator downranking across **English**, **Japanese (日本語)**, and **Indonesian (Bahasa Indonesia)**.
 
@@ -147,7 +163,7 @@ Restart QGIS and enable **QGIS Copilot** in the Plugins menu.
 
 ---
 
-## 🛠️ Complete MCP Tool Catalog (70 Tools)
+## 🛠️ Complete MCP Tool Catalog (101 Tools)
 
 | Category | Tools | Description |
 | :--- | :--- | :--- |
@@ -155,10 +171,12 @@ Restart QGIS and enable **QGIS Copilot** in the Plugins menu.
 | **Data Inspection** | `describe_layer`, `describe_all_layers`, `get_features`, `get_selected_features`, `field_stats`, `sample_raster` | Deep vector schema, geometry, statistics, null counts, and raster pixel inspection. |
 | **Public Open Data** | `list_public_geodata_sources`, `search_stac_items`, `load_public_cog`, `query_overture_maps`, `query_duckdb_spatial`, `add_basemap` | STAC catalog search, COG streaming, Overture Maps S3 querying, and XYZ basemaps. |
 | **Symbology & Styling** | `style_single`, `style_categorized`, `style_graduated`, `style_raster`, `load_style`, `list_color_ramps`, `set_labels` | Complete cartographic rendering, cased roads, color ramps, and PAL typography. |
-| **Print Layouts** | `create_styled_layout`, `create_layout`, `add_layout_map`, `add_layout_shape`, `add_layout_text`, `add_layout_legend`, `add_layout_scalebar`, `add_layout_north_arrow`, `add_layout_inset_map`, `add_layout_infographic_chart`, `export_layout` | Composable print design across 5 archetypes, inset locators, and export (PDF/PNG/SVG). |
+| **3D, Projections & Advanced Cartography** | `render_3d_perspective_scene`, `render_3d_relief_raster`, `reproject_custom_projection`, `create_projected_graticule_grid`, `create_tapered_tracks`, `normalize_tracks_to_origin`, `create_hexbin_grid`, `create_radial_glyphs`, `create_track_ribbons`, `style_proportional`, `style_glow`, `style_figure_ground_mask`, `style_rule_based`, `raster_class_stats` | Oblique 3D terrain & extruded hex columns, Spilhaus/3-lobe Miller/AuthaGraph projections, curved quad graticule grids, motion-fade & braided rope tracks, radial cycle clocks, Flannery proportional symbols, and spotlight masking. |
+| **Editorial Print Layouts & Graphics** | `add_layout_custom_svg`, `add_layout_illustration`, `add_layout_leader_callout`, `add_layout_chart_svg`, `add_layout_colorbar_svg`, `add_layout_proportional_legend_svg`, `add_layout_symbol_key`, `add_layout_view_cone`, `generate_layout_graphic`, `add_map_reference_grid` | Infinite-DPI editorial SVG presets (`key_ring_clock`, `editorial_legend_card`, `stratigraphic_column`, `scale_bar_editorial`, `archival_crest`), alpha-matted illustrations with normalized crops, curved Bezier callouts, elevation profiles, barcodes/wait spirals, and view cones. |
+| **Print Layouts** | `create_styled_layout`, `create_layout`, `add_layout_map`, `add_layout_shape`, `add_layout_text`, `add_layout_legend`, `add_layout_scalebar`, `add_layout_north_arrow`, `add_layout_inset_map`, `add_layout_infographic_chart`, `export_layout` | Composable print design across 5+ archetypes & A3 folded booklets, inset locators, and export (PDF/PNG/SVG). |
 | **Processing & GIS** | `list_processing_providers`, `list_algorithms`, `describe_algorithm`, `run_processing`, `open_processing_toolbox`, `open_model_designer` | Full access to 440+ native C++, GDAL, and GRASS processing algorithms. |
 | **Digitizing, Grid & GCP** | `georeference_raster`, `create_vector_layer`, `digitize_features`, `create_sampling_grid`, `label_grid_cells`, `check_validity` | Helmert/polynomial/TPS GCP georeferencing, GeoPackage scaffolding, topological digitizing, and sampling grid classification. |
-| **Skills Registry** | `list_skills`, `load_skill` | Search and inject 61 specialized domain cartography and GIS analytical skills. |
+| **Skills Registry** | `list_skills`, `load_skill` | Search and inject 64 specialized domain cartography and GIS analytical skills. |
 
 ---
 
