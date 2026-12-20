@@ -1,8 +1,8 @@
-# QGIS Copilot — 31 Editorial, Projection & 3D Cartography Samples (`v1.2.0`)
+# QGIS Copilot — 31 Editorial, Projection & 3D Cartography Samples (`v1.2.1`)
 
-A curated gallery of **31 static publication-grade maps** generated inside QGIS using **QGIS Copilot v1.2.0** (**101 MCP tools**, **64 GIS domain skills**), demonstrating custom world projections, curved graticule grids, seamless archival relief, 2D/3D hex mosaics, oblique 3D terrain panoramas, braided flow ropes, radial cycle glyphs, and multi-zone editorial print layouts.
+A curated gallery of **31 static publication-grade maps** generated inside QGIS using **QGIS Copilot v1.2.1** (**101 MCP tools**, **64 GIS domain skills**), demonstrating custom world projections, curved graticule grids, seamless archival relief, 2D/3D hex mosaics, oblique 3D terrain panoramas, braided flow ropes, radial cycle glyphs, and multi-zone editorial print layouts.
 
-These style studies are inspired by the static cartographic portfolio on [`oguzhankose.com`](https://oguzhankose.com/) (skipping the 2 animated/interactive WebGL works). Every map uses **only original QGIS Copilot renders** paired with authentic open geospatial datasets — **no third-party reference images are included in this repository**.
+All 31 samples are **original QGIS Copilot renders** paired with authentic open geospatial datasets — **no third-party reference images are included in this repository**.
 
 ---
 

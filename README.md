@@ -2,7 +2,7 @@
 
 [![QGIS Version](https://img.shields.io/badge/QGIS-3.34%2B%20%7C%204.x-589632.svg?logo=qgis&logoColor=white)](https://qgis.org/)
 [![License: GPL v3+](https://img.shields.io/badge/License-GPL_v3+-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
-[![Version](https://img.shields.io/badge/version-1.2.0-orange.svg)](https://github.com/randyaswin/qgis-copilot/releases)
+[![Version](https://img.shields.io/badge/version-1.2.1-orange.svg)](https://github.com/randyaswin/qgis-copilot/releases)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Protocol: MCP](https://img.shields.io/badge/Protocol-MCP-8A2BE2.svg)](https://modelcontextprotocol.io/)
 
@@ -55,7 +55,7 @@ Finished cartographic outputs created autonomously by QGIS Copilot from prompt t
 | <a href="docs/images/sample-transit-map.jpg"><img src="docs/images/sample-transit-map.jpg" alt="Urban Transit Map" width="280"/></a> | <a href="docs/images/sample-city-guide.jpg"><img src="docs/images/sample-city-guide.jpg" alt="City Guide Map" width="230"/></a> | <a href="docs/images/sample-tourism-guide.jpg"><img src="docs/images/sample-tourism-guide.jpg" alt="Tourism & Heritage Guide Map" width="280"/></a> |
 | *Multi-line railway styling, tramway routes, cased expressways, and station categorization.* | *Square wayfinding layout with landmark photos, bilingual subtitles, and city profile facts.* | *Multi-frame regional locator inset, UNESCO cosmological axis heritage corridor, categorized POIs, and summary callout panel.* |
 
-### 31 Editorial, Projection & 3D Cartographic Styles Showcase (`v1.2.0`)
+### 31 Editorial, Projection & 3D Cartographic Styles Showcase (`v1.2.1`)
 
 Generated autonomously with **Google Antigravity (`agy`)** — **`Orchestrator (Neon)`** (`gemini-pro-orchestrator-neon`) / **`Gemini Neon (Medium)`** (`gemini-4-neon-medium`) + **`gemini-flash-worker-agy`** (plus **`Nano Banana`** `image-generator` subagent for custom artwork/insets on maps `07`, `14`, `17`, `20`, `22`, and `30`). Click any preview or [**browse all 31 samples, copy-paste prompts, models, and honest data notes →**](docs/samples/README.md).
 
@@ -90,7 +90,7 @@ Layouts adapt to your domain theme. The agent never forces generic templates on 
 * **Keyless XYZ Basemaps:** Preconfigured with Esri Light Canvas, OpenStreetMap, Esri Satellite, CartoDB Positron, and Esri Topo.
 
 ### 3. 🧠 64 GIS Domain Skills with Multilingual Smart Selection
-* **30 Custom Specialized Skills:** Cartographic symbology, label hierarchy (PAL engine), color theory & colorblind safety, thematic mapping (bivariate, dasymetric, cartograms), multiscale LOD generalization, disaster dashboards, network accessibility, landcover statistics, raster grid interpretation, RTRW urban zoning, multi-hazard modeling, watershed/SLR hydrology, automated topology QA, editorial relief cartography, and Oğuzhan Köse cartography mastery.
+* **30 Custom Specialized Skills:** Cartographic symbology, label hierarchy (PAL engine), color theory & colorblind safety, thematic mapping (bivariate, dasymetric, cartograms), multiscale LOD generalization, disaster dashboards, network accessibility, landcover statistics, raster grid interpretation, RTRW urban zoning, multi-hazard modeling, watershed/SLR hydrology, automated topology QA, editorial relief cartography, and editorial cartography mastery.
 * **34 Vendored Open-Source Skills:** GeoAI spatial statistics, LiDAR point cloud processing, MCDA suitability analysis, remote sensing indices, and PostGIS spatial SQL.
 * **Smart Auto-Selection:** Powered by multi-word phrase matching, custom skill boost, and meta-orchestrator downranking across **English**, **Japanese (日本語)**, and **Indonesian (Bahasa Indonesia)**.
 

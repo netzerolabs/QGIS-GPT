@@ -1,13 +1,13 @@
 ---
-name: oguzhankose-cartography-mastery
-description: Exact style-cloning blueprints & prompt cookbook to replicate all 31 static publication map styles from oguzhankose.com (physical world projections, Spilhaus ocean maps, Goode interrupted NULL dot-piles, cyclone rose magnifier lenses, archival geological plates on 3D relief, micro-honeycomb 3D hex-on-DEM urban posters, floating cutaway terrain slabs with glowing extruded fault walls & point-light relighting, bundled Bosphorus silk flow corridors, rotated light-mode city glow maps, radial predator-prey clock glyphs, and proportional nested ink-circle legends).
-keywords: oguzhan, oguzhankose, oguzhan kose, replika, semirip mungkin, identik, spilhaus, goode, dot pile, cyclone rose, lensa melingkar, clip circle, hex 3d, antalya, sesar 3d, bioluminesens, broadway, grain corridor, bosphorus, ukiyo-e, ripples, enduro, radial glyph, lynx, authagraph, geologi 1916, 1855, nemrut, aladaglar, beacons, mid-atlantic, drained sea, style clone, editorial atlas
+name: editorial-cartography-mastery
+description: Publication-grade cartography blueprints & prompt cookbook for 31 static editorial map styles (physical world projections, Spilhaus ocean maps, 3-lobe Miller interrupted NULL dot-piles, cyclone rose magnifier lenses, archival geological plates on 3D relief, micro-honeycomb 3D hex-on-DEM urban posters, floating cutaway terrain slabs with glowing extruded fault walls & point-light relighting, bundled Bosphorus silk flow corridors, rotated light-mode city glow maps, radial predator-prey clock glyphs, and proportional nested ink-circle legends).
+keywords: editorial cartography, publication map, replika, semirip mungkin, identik, spilhaus, goode, dot pile, cyclone rose, lensa melingkar, clip circle, hex 3d, antalya, sesar 3d, bioluminesens, broadway, grain corridor, bosphorus, ukiyo-e, ripples, enduro, radial glyph, lynx, authagraph, geologi 1916, 1855, nemrut, aladaglar, beacons, mid-atlantic, drained sea, style clone, editorial atlas
 license: MIT
 ---
 
-# Oğuzhan Köse Cartography Mastery — Style-Cloning Blueprints
+# Editorial Cartography Mastery — Publication Style Blueprints
 
-Use this skill whenever the user asks to replicate, match, or design a map in any of the **31 static cartographic styles** of `oguzhankose.com` (or requests high-fidelity publication cartography with *exact-match* visual discipline).
+Use this skill whenever the user asks to design or match any of the **31 static editorial cartographic styles** (or requests high-fidelity publication cartography with disciplined multi-zone composition).
 
 ## The Strict Rules & 8-Axis Visual Style-Cloning Protocol (Mandatory Before Rendering)
 

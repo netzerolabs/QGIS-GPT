@@ -6,7 +6,7 @@ Provides:
 - `style_rule_based`: multi-tier rule-based vector styling (dual-tier contours, ticked/toothed
   tectonic/geomorphological lines, cased roads, hatched geological fills).
 - `style_figure_ground_mask`: inverted-polygon spotlight masking with soft exterior wash and
-  lifted drop shadow (Oguzhan Kose / editorial relief isolation style).
+  lifted drop shadow (editorial relief isolation style).
 
 Registered into tools.TOOLS on import.
 """
@@ -385,7 +385,7 @@ def style_rule_based(layer, rules):
 
 
 @tool(
-    "Style a polygon boundary as a figure-ground spotlight mask (Oguzhan Kose / editorial relief style) "
+    "Style a polygon boundary as a figure-ground spotlight mask (editorial relief style) "
     "using QgsInvertedPolygonRenderer. Softly washes out everything outside the boundary while keeping "
     "the focal study region crisp, with an optional boundary stroke and lifted drop shadow.",
     {
@@ -732,7 +732,7 @@ def style_3d_extrusion(
 @tool(
     "Render a publication-grade 3D oblique perspective map image (PNG) directly from QGIS layers — "
     "works 100% headlessly without GPU/Blender and can be embedded into any Print Layout via add_layout_picture. "
-    "Supports two modes: (1) 'columns': 3D extruded hexagonal/grid/building spike maps (Oguzhan Kose Antalya/Istanbul 3D style) "
+    "Supports two modes: (1) 'columns': 3D extruded hexagonal/grid/building spike maps (oblique 3D urban/hex style) "
     "with directional 3-face shading, optional DEM terrain base (`base_dem_layer`), inland lakes (`water_layer`), "
     "soft cast ground shadows, and atmospheric horizon haze; "
     "(2) 'terrain': 3D oblique DEM block diagram with ray-marched cast shadows, lighting presets, custom hypsometric stops, "
@@ -1790,7 +1790,7 @@ def render_3d_perspective_scene(
     return res
 
 
-# ---------------------------------------------------------------- Oguzhan Kose portfolio primitives
+# ---------------------------------------------------------------- Editorial cartography primitives
 @tool(
     "Apply multi-layer luminous glow/bloom symbology to a Point or Line vector layer "
     "(bioluminescent deep-sea records, glowing night venues, hilltop beacons, sunset mosques, "

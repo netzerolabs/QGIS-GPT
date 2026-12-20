@@ -1,7 +1,7 @@
 ---
 name: editorial-relief-cartography
-description: Publication-grade editorial topographic & relief cartography cookbook (Bromo-Tengger-Semeru Slope Atlas series & Oguzhan Kose cartographic portfolio styles). Covers multidirectional hillshade with Multiply blend mode, discrete percent-slope classification, raster class area statistics, dual-tier 100m/500m rule-based contours, DEM peak labeling, inverted-polygon figure-ground spotlight masks with drop shadow, custom PROJ world projections (Pacific-centred Equal Earth), geomorphological/tectonic fault symbology, and the editorial_topographic 4-column poster layout.
-keywords: kemiringan lereng, slope map, peta topografi, shaded relief, editorial topographic, oguzhan kose, bromo, semeru, hillshade multiply, multidirectional hillshade, figure ground mask, inverted polygon, equal earth, pacific centred, geomorphology, tectonic fault, swatch table, stacked bar, proporsi luas
+description: Publication-grade editorial topographic & relief cartography cookbook (slope atlas series & editorial portfolio styles). Covers multidirectional hillshade with Multiply blend mode, discrete percent-slope classification, raster class area statistics, dual-tier 100m/500m rule-based contours, DEM peak labeling, inverted-polygon figure-ground spotlight masks with drop shadow, custom PROJ world projections (Pacific-centred Equal Earth), geomorphological/tectonic fault symbology, and the editorial_topographic 4-column poster layout.
+keywords: kemiringan lereng, slope map, peta topografi, shaded relief, editorial topographic, editorial relief, bromo, semeru, hillshade multiply, multidirectional hillshade, figure ground mask, inverted polygon, equal earth, pacific centred, geomorphology, tectonic fault, swatch table, stacked bar, proporsi luas
 license: MIT
 ---
 
@@ -9,7 +9,7 @@ license: MIT
 
 This skill encodes exact end-to-end workflows for two publication-grade cartographic standards:
 1. **Topographic Slope & Relief Atlas Sheets** (e.g., *Seri Peta Topografi — Kemiringan Lereng Kompleks Bromo–Tengger–Semeru*): warm ivory parchment sheet (`#f7f5ef`), tracked kicker, classic serif title, italic serif subtitle, split two-tone north arrow (`U`/`N`), double-neatline hero map with subtle white 5 km UTM grid + 4-side outside km annotations, and a 4-column editorial footer (swatch table with computed area %, 100% horizontal stacked proportion bar + takeaway, bespoke vector symbol key, regional locator inset map with red extent box, and alternating box scale bar + technical metadata).
-2. **Oğuzhan Köse–Grade Cartographic Portfolio Styles**:
+2. **Editorial Cartographic Portfolio Styles**:
    - **Natural Colour / Satellite + Shaded Relief with Figure-Ground Spotlight Mask** (focal state/region pops in crisp relief while surrounding terrain softly washes out with a lifted drop shadow).
    - **Historical Map Restored Over Real Elevation** (`georeference_raster` + `blend_mode="multiply"` over multidirectional DEM hillshade).
    - **Custom Re-centred World Projections** (`set_project_crs("equal_earth_pacific")` or custom PROJ strings `+proj=eqearth +lon_0=150 ...`).
@@ -162,7 +162,7 @@ create_styled_layout(
 
 ---
 
-## Recipe B: Oğuzhan Köse Cartographic Portfolio Techniques
+## Recipe B: Editorial Cartographic Portfolio Techniques
 
 ### 1. Natural Colour / Satellite Over Shaded Relief + Figure-Ground Spotlight Mask
 *Style reference: "Idaho in Natural Colour"*
@@ -229,7 +229,7 @@ style_rule_based(
 
 ## Recipe C: True 3D Cartography (3D Extruded Columns, 3D Terrain Blocks & Native QGIS 3D Layouts)
 
-### 1. 3D Extruded Hexbin / Urbanization Spike Map (*Oğuzhan Köse — İstanbul 1975 to 2025* Style)
+### 1. 3D Extruded Hexbin / Urbanization Spike Map (*Urban 1975 to 2025* Style)
 Works for any city, country, or thematic polygon/hexbin dataset (`population`, `density`, `building_height`, `growth`):
 ```python
 # 1. Configure native QGIS 3D extrusion (for live QGIS 3D Map Views / QgsLayoutItem3DMap)
@@ -279,9 +279,9 @@ add_layout_leader_callout(
 
 ---
 
-## Recipe D: Complete 31-Style Oğuzhan Köse Portfolio Playbook
+## Recipe D: Complete 31-Style Editorial Cartography Playbook
 
-Every style in Oğuzhan Köse's portfolio maps directly to reusable, generalizable tool combinations in `qgis_copilot`:
+Every publication style maps directly to reusable, generalizable tool combinations in `qgis_copilot`:
 
 | Portfolio Archetype | Reference Works | Exact Tool Pipeline (Generalizable to Any Region/Data) |
 |---|---|---|
