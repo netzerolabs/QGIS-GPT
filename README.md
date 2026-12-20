@@ -2,7 +2,7 @@
 
 [![QGIS Version](https://img.shields.io/badge/QGIS-3.34%2B%20%7C%204.x-589632.svg?logo=qgis&logoColor=white)](https://qgis.org/)
 [![License: GPL v3+](https://img.shields.io/badge/License-GPL_v3+-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
-[![Version](https://img.shields.io/badge/version-1.1.10-orange.svg)](https://github.com/randyaswin/qgis-copilot/releases)
+[![Version](https://img.shields.io/badge/version-1.2.0-orange.svg)](https://github.com/randyaswin/qgis-copilot/releases)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/)
 [![Protocol: MCP](https://img.shields.io/badge/Protocol-MCP-8A2BE2.svg)](https://modelcontextprotocol.io/)
 
