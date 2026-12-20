@@ -435,9 +435,48 @@ def new_project(crs="EPSG:4326", name=None, output_dir=None):
     return get_project_state()
 
 
-@tool("Set project CRS.", {"crs": S("string", "authid")})
+_PROJ_PRESETS = {
+    "equal_earth": "+proj=eqearth +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "equal_earth_pacific": "+proj=eqearth +lon_0=150 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "equal_earth_150e": "+proj=eqearth +lon_0=150 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "spilhaus": "ESRI:54099",
+    "bertin1953": "+proj=bertin1953 +datum=WGS84 +units=m +no_defs",
+    "goode_homolosine": "+proj=igh +datum=WGS84 +units=m +no_defs",
+    "goode_ocean": "+proj=igh_o +datum=WGS84 +units=m +no_defs",
+    "healpix": "+proj=healpix +datum=WGS84 +units=m +no_defs",
+    "rhealpix": "+proj=rhealpix +datum=WGS84 +units=m +no_defs",
+    "peirce_quincuncial": "+proj=peirce_q +lon_0=25 +shape=square +datum=WGS84 +units=m +no_defs",
+    "adams_square": "+proj=adams_ws2 +datum=WGS84 +units=m +no_defs",
+    "bonne_heart": "+proj=bonne +lat_1=45 +datum=WGS84 +units=m +no_defs",
+    "werner_heart": "+proj=bonne +lat_1=90 +datum=WGS84 +units=m +no_defs",
+    "cassini": "+proj=cass +lon_0=0 +datum=WGS84 +units=m +no_defs",
+    "s2_poly": "+proj=s2 +datum=WGS84 +units=m +no_defs",
+    "robinson": "+proj=robin +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "robinson_pacific": "+proj=robin +lon_0=150 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "mollweide": "+proj=moll +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "eckert4": "+proj=eck4 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "natural_earth": "+proj=natearth +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "winkel_tripel": "+proj=wintri +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "lambert_az_eq": "+proj=laea +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "azimuthal_equidistant": "+proj=aeqd +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "orthographic": "+proj=ortho +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "orthographic_atlantic": "+proj=ortho +lat_0=15 +lon_0=-35 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+    "orthographic_pacific": "+proj=ortho +lat_0=10 +lon_0=165 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs",
+}
+
+
+@tool("Set project CRS. Accepts EPSG/ESRI authid (e.g. 'EPSG:32749', 'ESRI:54099'), custom PROJ string, WKT, or 25+ world/exotic projection presets ('equal_earth', 'equal_earth_pacific', 'spilhaus', 'bertin1953', 'goode_homolosine', 'goode_ocean', 'healpix', 'rhealpix', 'peirce_quincuncial', 'adams_square', 'bonne_heart', 'werner_heart', 'cassini', 's2_poly', 'robinson', 'mollweide', 'eckert4', 'natural_earth', 'winkel_tripel', 'orthographic', ...).",
+      {"crs": S("string", "authid, PROJ string, WKT, or world/exotic projection preset")})
 def set_project_crs(crs):
-    c = QgsCoordinateReferenceSystem(crs)
+    raw = str(crs or "").strip()
+    spec = _PROJ_PRESETS.get(raw.lower(), raw)
+    c = QgsCoordinateReferenceSystem()
+    if spec.startswith("+proj") or "+proj=" in spec:
+        c.createFromProj(spec)
+    else:
+        c.createFromString(spec)
+    if not c.isValid():
+        c = QgsCoordinateReferenceSystem(spec)
     if not c.isValid():
         raise ValueError(f"Invalid CRS {crs}")
     p = QgsProject.instance()
@@ -445,7 +484,7 @@ def set_project_crs(crs):
     p.setCrs(c)
     _sanitize_canvas_extent(target_crs=c, fallback_from_crs=old_crs)
     _refresh()
-    return {"crs": c.authid()}
+    return {"crs": c.authid() or c.toProj(), "description": c.description()}
 
 
 @tool("Save project to .qgz/.qgs. If path is omitted, saves to the current file or auto-saves inside the active project directory.",
@@ -1636,11 +1675,12 @@ def remove_layer(layer=None, layer_id=None):
     return {"removed": ref}
 
 
-@tool("Rename, show/hide, set opacity, set scale-visibility, or move a layer.",
+@tool("Rename, show/hide, set opacity, set blend mode (multiply, overlay, soft_light, screen, darken, lighten...), set scale-visibility, or move a layer.",
       {"layer": S("string", "name or id"), "new_name": S("string", ""), "name": S("string", "alias for new_name"),
        "visible": S("boolean", ""), "opacity": S("number", "0..1"), "position": S("integer", "0 = top of stack"),
+       "blend_mode": S("string", "normal|multiply|screen|overlay|soft_light|hard_light|darken|lighten|color_burn|color_dodge|difference|addition"),
        "min_scale": S("number", "denominator"), "max_scale": S("number", "denominator")})
-def update_layer(layer, new_name=None, visible=None, opacity=None, position=None, min_scale=None, max_scale=None, name=None):
+def update_layer(layer, new_name=None, visible=None, opacity=None, position=None, min_scale=None, max_scale=None, name=None, blend_mode=None):
     lyr = _layer(layer)
     root = QgsProject.instance().layerTreeRoot()
     node = root.findLayer(lyr.id())
@@ -1651,6 +1691,9 @@ def update_layer(layer, new_name=None, visible=None, opacity=None, position=None
         node.setItemVisibilityChecked(bool(visible))
     if opacity is not None:
         lyr.setOpacity(float(opacity))
+    if blend_mode is not None:
+        from .carto_tools import resolve_blend_mode
+        lyr.setBlendMode(resolve_blend_mode(blend_mode))
     if min_scale is not None or max_scale is not None:
         lyr.setScaleBasedVisibility(True)
         if min_scale is not None:
@@ -2501,11 +2544,68 @@ def style_graduated(layer, field=None, classes=5, method="jenks", ramp="YlOrRd",
     return {"ranges": [[x.lowerValue(), x.upperValue(), x.label()] for x in rend.ranges()]}
 
 
-@tool("Singleband pseudocolor style for a raster (DEM, rainfall...).",
+@tool("Style a singleband raster with pseudocolor (named ramp OR explicit custom discrete/continuous color stops) or native multidirectional hillshade renderer, plus optional blend_mode and opacity.",
       {"layer": S("string", ""), "band": S("integer", "default 1"), "ramp": S("string", "e.g. Spectral, Viridis"),
-       "invert_ramp": S("boolean", ""), "classes": S("integer", "default 7")})
-def style_raster(layer, band=1, ramp="Spectral", invert_ramp=False, classes=7):
+       "invert_ramp": S("boolean", ""), "classes": S("integer", "default 7"),
+       "stops": S("array", "explicit color stops: [{value, color, label}] or [[value, color, label], ...]; overrides ramp", items={"type": "object"}),
+       "mode": S("string", "interpolated|discrete|exact (default interpolated; use discrete for exact slope/hazard classes)"),
+       "hillshade": S("object", "apply native QgsHillshadeRenderer instead of pseudocolor: {azimuth: 315, altitude: 45, z_factor: 1.5, multidirectional: true}"),
+       "blend_mode": S("string", "optional layer blend mode, e.g. 'multiply', 'soft_light', 'overlay'"),
+       "opacity": S("number", "optional layer opacity 0..1")})
+def style_raster(layer, band=1, ramp="Spectral", invert_ramp=False, classes=7, stops=None, mode="interpolated", hillshade=None, blend_mode=None, opacity=None):
     lyr = _layer(layer)
+    if hillshade:
+        from qgis.core import QgsHillshadeRenderer
+        hs = hillshade if isinstance(hillshade, dict) else {}
+        az = float(hs.get("azimuth", 315.0))
+        alt = float(hs.get("altitude", hs.get("v_angle", 45.0)))
+        zf = float(hs.get("z_factor", 1.5))
+        md = bool(hs.get("multidirectional", True))
+        rend = QgsHillshadeRenderer(lyr.dataProvider(), int(band), az, alt)
+        rend.setZFactor(zf)
+        rend.setMultiDirectional(md)
+        lyr.setRenderer(rend)
+        if blend_mode:
+            from .carto_tools import resolve_blend_mode
+            lyr.setBlendMode(resolve_blend_mode(blend_mode))
+        if opacity is not None:
+            lyr.setOpacity(float(opacity))
+        lyr.triggerRepaint()
+        _iface().layerTreeView().refreshLayerSymbology(lyr.id())
+        return {"renderer": "hillshade", "azimuth": az, "altitude": alt, "z_factor": zf, "multidirectional": md}
+
+    if stops:
+        fcn = QgsColorRampShader()
+        mode_map = {
+            "interpolated": QgsColorRampShader.Type.Interpolated,
+            "discrete": QgsColorRampShader.Type.Discrete,
+            "exact": QgsColorRampShader.Type.Exact,
+        }
+        fcn.setColorRampType(mode_map.get(str(mode or "discrete").strip().lower(), QgsColorRampShader.Type.Discrete))
+        items = []
+        for s in stops:
+            if isinstance(s, dict):
+                val = float(s["value"])
+                col = QColor(s["color"])
+                lbl = str(s.get("label", str(val)))
+            else:
+                val = float(s[0])
+                col = QColor(s[1])
+                lbl = str(s[2]) if len(s) > 2 else str(val)
+            items.append(QgsColorRampShader.ColorRampItem(val, col, lbl))
+        fcn.setColorRampItemList(items)
+        sh = QgsRasterShader()
+        sh.setRasterShaderFunction(fcn)
+        lyr.setRenderer(QgsSingleBandPseudoColorRenderer(lyr.dataProvider(), int(band), sh))
+        if blend_mode:
+            from .carto_tools import resolve_blend_mode
+            lyr.setBlendMode(resolve_blend_mode(blend_mode))
+        if opacity is not None:
+            lyr.setOpacity(float(opacity))
+        lyr.triggerRepaint()
+        _iface().layerTreeView().refreshLayerSymbology(lyr.id())
+        return {"mode": str(mode or "discrete"), "stops": len(items)}
+
     st = lyr.dataProvider().bandStatistics(int(band))
     r = _ramp(ramp)
     if invert_ramp:
@@ -2522,10 +2622,21 @@ def style_raster(layer, band=1, ramp="Spectral", invert_ramp=False, classes=7):
 
     classes_count = max(2, min(int(classes), 50))
     fcn = QgsColorRampShader(min_v, max_v, r)
+    mode_map = {
+        "interpolated": QgsColorRampShader.Type.Interpolated,
+        "discrete": QgsColorRampShader.Type.Discrete,
+        "exact": QgsColorRampShader.Type.Exact,
+    }
+    fcn.setColorRampType(mode_map.get(str(mode or "interpolated").strip().lower(), QgsColorRampShader.Type.Interpolated))
     fcn.classifyColorRamp(classes_count, int(band), lyr.extent(), lyr.dataProvider())
     sh = QgsRasterShader()
     sh.setRasterShaderFunction(fcn)
     lyr.setRenderer(QgsSingleBandPseudoColorRenderer(lyr.dataProvider(), int(band), sh))
+    if blend_mode:
+        from .carto_tools import resolve_blend_mode
+        lyr.setBlendMode(resolve_blend_mode(blend_mode))
+    if opacity is not None:
+        lyr.setOpacity(float(opacity))
     lyr.triggerRepaint()
     _iface().layerTreeView().refreshLayerSymbology(lyr.id())
     return {"min": min_v, "max": max_v}
@@ -2547,12 +2658,17 @@ def list_color_ramps():
 @tool("Enable/disable labels on a vector layer.",
       {"layer": S("string", ""), "field": S("string", "field name"), "expression": S("string", "overrides field"),
        "size": S("number", "pt, default 9"), "color": S("string", ""), "font": S("string", "family"),
-       "bold": S("boolean", ""), "buffer_size": S("number", "halo mm, default 1"), "buffer_color": S("string", ""),
+       "bold": S("boolean", ""), "italic": S("boolean", ""), "letter_spacing": S("number", "pt tracking"),
+       "buffer_size": S("number", "halo mm, default 1"), "buffer_color": S("string", ""),
+       "buffer_opacity": S("number", "halo opacity 0..1, default 0.85"),
        "placement": S("string", "around_point|over_point|horizontal|free|curved|parallel"),
+       "offset_x": S("number", "mm horizontal offset"), "offset_y": S("number", "mm vertical offset"),
+       "priority": S("integer", "0..10 label placement priority"),
        "max_labels": S("integer", "optional max rendered labels cap to prevent clutter"),
        "enabled": S("boolean", "")})
 def set_labels(layer, field=None, expression=None, size=9, color="#000000", font=None, bold=False,
-               buffer_size=1.0, buffer_color="#ffffff", placement=None, max_labels=None, enabled=True):
+               italic=False, letter_spacing=None, buffer_size=1.0, buffer_color="#ffffff", buffer_opacity=0.85,
+               placement=None, offset_x=None, offset_y=None, priority=None, max_labels=None, enabled=True):
     lyr = _layer(layer)
     if not enabled:
         lyr.setLabelsEnabled(False)
@@ -2580,6 +2696,9 @@ def set_labels(layer, field=None, expression=None, size=9, color="#000000", font
     fmt = QgsTextFormat()
     f = QFont(font) if font else fmt.font()
     f.setBold(bool(bold))
+    f.setItalic(bool(italic))
+    if letter_spacing is not None:
+        f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, float(letter_spacing))
     fmt.setFont(f)
     fmt.setSize(float(size))
     fmt.setColor(QColor(color))
@@ -2588,6 +2707,8 @@ def set_labels(layer, field=None, expression=None, size=9, color="#000000", font
         b.setEnabled(True)
         b.setSize(float(buffer_size))
         b.setColor(QColor(buffer_color))
+        if buffer_opacity is not None:
+            b.setOpacity(max(0.0, min(1.0, float(buffer_opacity))))
         fmt.setBuffer(b)
     s.setFormat(fmt)
 
@@ -2598,6 +2719,13 @@ def set_labels(layer, field=None, expression=None, size=9, color="#000000", font
         s.placement = pm[placement]
     elif gtype == Qgis.GeometryType.Line:
         s.placement = P.Curved if hasattr(P, "Curved") else P.Line
+
+    if offset_x is not None:
+        s.xOffset = float(offset_x)
+    if offset_y is not None:
+        s.yOffset = float(offset_y)
+    if priority is not None:
+        s.priority = max(0, min(10, int(priority)))
 
     try:
         s.obstacleSettings().setIsObstacle(True)
@@ -3790,9 +3918,9 @@ def _format_dms_center(ext, src_crs, p):
         return ""
 
 
-@tool("Create a publication-grade themed print layout matching specific cartographic genres: 'tourist_map_a3', 'stepped_booklet_a3', 'retro_poster', 'poster_minimalist', 'figure_ground', 'blueprint_technical', 'small_multiples', 'transit_schematic', 'editorial_vertical', 'antique_historical', 'landscape_masterplan', 'scientific_dark', 'editorial_infographic', 'infographic_disaster', 'bento_dashboard', 'planning_official', 'dual_comparison', 'corridor_trail', 'cyberpunk_hud', 'nautical_bathymetric', 'natgeo', 'statistical_thematic', or 'relief_topographic'. Defaults to A4 (A3 for tourist_map_a3/stepped_booklet_a3).",
+@tool("Create a publication-grade themed print layout matching specific cartographic genres: 'editorial_topographic', 'editorial_story', 'tourist_map_a3', 'stepped_booklet_a3', 'retro_poster', 'poster_minimalist', 'figure_ground', 'blueprint_technical', 'small_multiples', 'transit_schematic', 'editorial_vertical', 'antique_historical', 'landscape_masterplan', 'scientific_dark', 'editorial_infographic', 'infographic_disaster', 'bento_dashboard', 'planning_official', 'dual_comparison', 'corridor_trail', 'cyberpunk_hud', 'nautical_bathymetric', 'natgeo', 'statistical_thematic', or 'relief_topographic'. Defaults to A4 (A3 for tourist_map_a3/stepped_booklet_a3).",
       {"name": S("string", "layout name"),
-       "style_theme": S("string", "tourist_map_a3 | stepped_booklet_a3 | retro_poster | poster_minimalist | figure_ground | blueprint_technical | small_multiples | transit_schematic | editorial_vertical | antique_historical | landscape_masterplan | scientific_dark | editorial_infographic | infographic_disaster | bento_dashboard | planning_official | dual_comparison | corridor_trail | cyberpunk_hud | nautical_bathymetric | natgeo | statistical_thematic | relief_topographic | modern_clean"),
+       "style_theme": S("string", "editorial_topographic | editorial_story | tourist_map_a3 | stepped_booklet_a3 | retro_poster | poster_minimalist | figure_ground | blueprint_technical | small_multiples | transit_schematic | editorial_vertical | antique_historical | landscape_masterplan | scientific_dark | editorial_infographic | infographic_disaster | bento_dashboard | planning_official | dual_comparison | corridor_trail | cyberpunk_hud | nautical_bathymetric | natgeo | statistical_thematic | relief_topographic | modern_clean"),
        "title": S("string", "main map title"),
        "subtitle": S("string", "subtitle or administrative region"),
        "credits": S("string", "mandatory real data source attribution"),
@@ -3826,6 +3954,8 @@ def create_styled_layout(name="Map", style_theme="planning_official", title="", 
         mgr.removeLayout(old)
 
     th = (style_theme or "planning_official").lower()
+    is_editorial_topographic = th in ("editorial_topographic", "topographic_series", "slope_atlas", "oguzhan_editorial", "editorial_relief")
+    is_editorial_story = th in ("editorial_story", "oguzhan_story", "narrative_atlas", "story_poster", "data_story")
     is_tourist_map = th in ("tourist_map_a3", "tourist_map", "city_tourist_map", "travel_map", "guide_map")
     is_stepped_booklet = th in ("stepped_booklet_a3", "stepped_booklet", "booklet_a3", "folded_booklet", "stepped_tab")
     eff_page_size = page_size or ("A3" if (is_tourist_map or is_stepped_booklet) else "A4")
@@ -3833,7 +3963,10 @@ def create_styled_layout(name="Map", style_theme="planning_official", title="", 
     lay = QgsPrintLayout(p)
     lay.initializeDefaults()
     lay.setName(name)
-    ori = QgsLayoutItemPage.Orientation.Landscape if orientation == "landscape" else QgsLayoutItemPage.Orientation.Portrait
+    eff_ori_str = kwargs.get("orientation") or orientation
+    if is_editorial_topographic and orientation == "landscape" and "orientation" not in kwargs:
+        eff_ori_str = "portrait"
+    ori = QgsLayoutItemPage.Orientation.Landscape if eff_ori_str == "landscape" else QgsLayoutItemPage.Orientation.Portrait
     page = lay.pageCollection().page(0)
     page.setPageSize(eff_page_size, ori)
     W, H = page.pageSize().width(), page.pageSize().height()
@@ -5194,6 +5327,340 @@ def create_styled_layout(name="Map", style_theme="planning_official", title="", 
 
         _register_layout(mgr, lay)
         return {"layout": name, "theme": style_theme, "page_mm": [W, H], "main_map_scale": mp.scale()}
+
+    # =========================================================================
+    # THEME 5F2: EDITORIAL TOPOGRAPHIC ATLAS SHEET (Ivory Parchment, Double Neatline,
+    # 4-Edge UTM km Grid, 4-Column Footer: Swatch Table + Stacked Bar + Symbol Key + Locator + Scale/Meta)
+    # =========================================================================
+    if is_editorial_topographic:
+        from . import layout_tools as _lt
+
+        bg_hex = str(kwargs.get("background") or "#f7f5ef")
+        ink = "#1f1c19"
+        muted = "#726b62"
+        rule_col = "#d8d2c7"
+        u = W / 210.0
+        m = 10.0 * u
+
+        # Full-bleed warm ivory parchment page
+        _add_layout_card_shape(lay, 0, 0, W, H, fill=bg_hex, stroke="transparent", stroke_w=0, radius_mm=0)
+
+        # Register early so _lt.* helpers resolve lay by name
+        _register_layout(mgr, lay)
+
+        # Layout vertical bands (proportional to H)
+        hdr_top = 8.0 * u
+        hdr_rule_y = 37.5 * u
+        ftr_h = max(38.0 * u, H * 0.132)
+        ftr_rule_y = H - m - ftr_h - 3.5 * u
+
+        # Map box leaves 5.0*u breathing room on all 4 sides for outside UTM km labels
+        edge_pad = 5.0 * u
+        mx = m + edge_pad
+        my = hdr_rule_y + edge_pad + 1.2 * u
+        mw = W - 2.0 * mx
+        mh = (ftr_rule_y - edge_pad - 1.2 * u) - my
+
+        # Main Map with double neatline & 4-side outside coordinate grid
+        map_layers = kwargs.get("main_layers")
+        g_fmt = kwargs.get("grid_format") or ("km" if not p.crs().isGeographic() else "dm")
+        g_iv = kwargs.get("grid_interval")
+        mp_res = _lt.add_layout_map(
+            layout=name, x=mx, y=my, width=mw, height=mh, item_id="main_map",
+            extent_layer=extent_layer, bbox=bbox, bbox_crs=kwargs.get("bbox_crs"),
+            scale=kwargs.get("scale"), margin=0.0 if bbox else 0.03,
+            layers=map_layers, frame_color="#4a453e", frame_width=0.32,
+            double_frame=True, outer_frame_gap=1.1 * u, outer_frame_width=0.18, outer_frame_color="#8c857b",
+            background="#e9e6dc",
+            grid=True, grid_interval=g_iv, grid_style="solid",
+            grid_color="#ffffff", grid_width=0.18, grid_opacity=0.45,
+            grid_annotation_position="outside",
+            grid_annotation_sides=["left", "right", "top", "bottom"],
+            grid_annotation_format=g_fmt,
+            grid_font_size=5.3 * u, grid_font_color="#787168",
+            cover=bool(kwargs.get("cover", True)),
+        )
+        main_scale = int(round(mp_res["scale"]))
+        scale_fmt = f"{main_scale:,}".replace(",", ".")
+
+        # Header Left: Tracked Kicker + Classic Serif Title + Italic Serif Subtitle
+        kicker = str(kwargs.get("kicker") or "SERI PETA TOPOGRAFI  ·  01")
+        _lt.add_layout_text(
+            layout=name, x=m, y=hdr_top, width=W * 0.62, height=4.8 * u,
+            text=kicker, item_id="hdr_kicker",
+            size=6.2 * u, color="#8c857b", font="DejaVu Sans", bold=True,
+            letter_spacing=1.5 * u, align="left", valign="middle", padding=0.0,
+        )
+        _lt.add_layout_text(
+            layout=name, x=m, y=hdr_top + 5.2 * u, width=W * 0.65, height=13.0 * u,
+            text=title or "Kemiringan Lereng", item_id="hdr_title",
+            size=20.5 * u, color=ink, font="DejaVu Serif", bold=False,
+            align="left", valign="middle", padding=0.0,
+        )
+        if subtitle:
+            _lt.add_layout_text(
+                layout=name, x=m, y=hdr_top + 18.2 * u, width=W * 0.65, height=6.5 * u,
+                text=subtitle, item_id="hdr_subtitle",
+                size=9.2 * u, color=muted, font="DejaVu Serif", italic=True,
+                align="left", valign="middle", padding=0.0,
+            )
+
+        # Header Right: Editorial Split North Arrow + Right-Aligned Scale & Grid Note
+        north_lbl = str(kwargs.get("north_label") or ("U" if "skala" in (kicker + (title or "")).lower() or "lereng" in (title or "").lower() else "N"))
+        na_size = 13.5 * u
+        na_x = W - m - na_size * 0.65
+        _lt.add_layout_north_arrow(
+            layout=name, x=na_x, y=hdr_top + 1.5 * u, size=na_size,
+            item_id="north_arrow", map_id="main_map", style="editorial_split",
+            label=north_lbl, color="#23201d",
+        )
+        scale_word = str(kwargs.get("scale_word") or ("SKALA" if north_lbl == "U" else "SCALE"))
+        grid_note = str(kwargs.get("grid_note") or (
+            f"Grid UTM {int(round(float(g_iv) / 1000))} km · label tepi dalam km"
+            if (g_iv and not p.crs().isGeographic())
+            else f"{kpis['crs_authid']} · label tepi grid"
+        ))
+        _lt.add_layout_text(
+            layout=name, x=na_x - 66.0 * u, y=hdr_top + 13.5 * u, width=62.0 * u, height=4.5 * u,
+            text=f"{scale_word}  1 : {scale_fmt}", item_id="hdr_scale",
+            size=6.4 * u, color="#4a453e", font="DejaVu Sans", bold=True,
+            letter_spacing=0.8 * u, align="right", valign="bottom", padding=0.0,
+        )
+        _lt.add_layout_text(
+            layout=name, x=na_x - 66.0 * u, y=hdr_top + 18.2 * u, width=62.0 * u, height=4.5 * u,
+            text=grid_note, item_id="hdr_grid_note",
+            size=5.4 * u, color="#8c857b", font="DejaVu Sans",
+            align="right", valign="top", padding=0.0,
+        )
+
+        # Horizontal Hairline Dividers (Header & Footer)
+        _lt.add_layout_shape(layout=name, x=m, y=hdr_rule_y, width=W - 2.0 * m, height=0.25,
+                             item_id="hdr_rule", fill=rule_col, stroke="none")
+        _lt.add_layout_shape(layout=name, x=m, y=ftr_rule_y, width=W - 2.0 * m, height=0.25,
+                             item_id="ftr_rule", fill=rule_col, stroke="none")
+
+        # 4-Column Structured Editorial Footer
+        fy = ftr_rule_y + 3.2 * u
+        fw = W - 2.0 * m
+        gap = 4.5 * u
+        c1_w = fw * 0.285
+        c2_w = fw * 0.255
+        c3_w = fw * 0.205
+        c4_w = fw - c1_w - c2_w - c3_w - 3.0 * gap
+        c1_x = m
+        c2_x = c1_x + c1_w + gap
+        c3_x = c2_x + c2_w + gap
+        c4_x = c3_x + c3_w + gap
+
+        # Column 1: Swatch Table (or clean transparent legend fallback)
+        swatch_items = kwargs.get("swatch_items")
+        swatch_title = str(kwargs.get("swatch_title") or "KELAS KEMIRINGAN LERENG")
+        if swatch_items:
+            _lt.add_layout_swatch_table(
+                layout=name, x=c1_x, y=fy, width=c1_w, height=ftr_h,
+                title=swatch_title, items=swatch_items, item_id="ftr_swatch_table",
+            )
+        else:
+            _lt.add_layout_legend(
+                layout=name, x=c1_x, y=fy, width=c1_w, height=ftr_h,
+                item_id="ftr_legend", map_id="main_map", title=swatch_title,
+                title_size=6.8 * u, layer_title_size=6.2 * u, item_size=6.0 * u,
+                symbol_width=4.8 * u, symbol_height=3.0 * u,
+                text_color="#2a2622", background="none", frame_color="none",
+            )
+
+        # Column 2: Proportional Stacked Bar (top) + Symbol Key (bottom)
+        stacked_segs = kwargs.get("stacked_segments")
+        if not stacked_segs and swatch_items:
+            parsed_segs = []
+            for sw in swatch_items:
+                raw_v = sw.get("pct") if sw.get("pct") is not None else sw.get("value")
+                if raw_v is not None:
+                    try:
+                        num = float(str(raw_v).replace("%", "").replace(",", ".").strip())
+                        parsed_segs.append({"color": sw.get("color", "#ccc"), "value": num})
+                    except Exception:  # nosec B110
+                        pass
+            if parsed_segs:
+                stacked_segs = parsed_segs
+
+        sym_y = fy
+        if stacked_segs:
+            bar_h = ftr_h * 0.42
+            _lt.add_layout_stacked_bar(
+                layout=name, x=c2_x, y=fy, width=c2_w, height=bar_h,
+                title=str(kwargs.get("stacked_title") or "PROPORSI LUAS DALAM PETA"),
+                segments=stacked_segs,
+                caption=str(kwargs.get("stacked_caption") or ""),
+                item_id="ftr_stacked_bar",
+            )
+            sym_y = fy + bar_h + 1.8 * u
+
+        sym_items = kwargs.get("symbol_items") or [
+            {"kind": "line", "color": "#6d5b4b", "label": "Kontur interval 100 m"},
+            {"kind": "thick_line", "color": "#3e2f24", "label": "Kontur indeks 500 m"},
+            {"kind": "triangle", "color": "#1f1c19", "label": "Puncak (elevasi dari DEM)"},
+            {"kind": "grid", "color": "#8c857b", "label": "Grid UTM 5 km"},
+        ]
+        _lt.add_layout_symbol_key(
+            layout=name, x=c2_x, y=sym_y, width=c2_w, height=max(14.0 * u, (fy + ftr_h) - sym_y),
+            title=str(kwargs.get("symbol_title") or "SIMBOL"),
+            items=sym_items, item_id="ftr_symbol_key",
+        )
+
+        # Column 3: LOKASI Regional Locator Inset Map
+        _lt.add_layout_text(
+            layout=name, x=c3_x, y=fy, width=c3_w, height=3.8 * u,
+            text=str(kwargs.get("locator_title") or "LOKASI"), item_id="ftr_loc_title",
+            size=5.6 * u, color="#7c756b", font="DejaVu Sans", bold=True,
+            letter_spacing=1.0 * u, align="left", valign="top", padding=0.0,
+        )
+        loc_map_y = fy + 4.4 * u
+        loc_map_h = ftr_h * 0.56
+        loc_layers = kwargs.get("locator_layers")
+        loc_bbox = kwargs.get("locator_bbox")
+        if not key_extent_layer and not loc_bbox:
+            me = mp_res["extent"]
+            cx_m, cy_m = (me[0] + me[2]) * 0.5, (me[1] + me[3]) * 0.5
+            hw_m, hh_m = (me[2] - me[0]) * 3.5, (me[3] - me[1]) * 3.5
+            loc_bbox = [cx_m - hw_m, cy_m - hh_m, cx_m + hw_m, cy_m + hh_m]
+        _lt.add_layout_map(
+            layout=name, x=c3_x, y=loc_map_y, width=c3_w, height=loc_map_h,
+            item_id="locator_map", extent_layer=key_extent_layer, bbox=loc_bbox,
+            bbox_crs=kwargs.get("locator_bbox_crs"), layers=loc_layers,
+            overview_of="main_map", overview_color="#9d3b2b",
+            frame_color="#d8d2c7", frame_width=0.22, background="#efede6", grid=False,
+        )
+        loc_cap = str(kwargs.get("locator_caption") or "Kotak merah: cakupan peta")
+        _lt.add_layout_text(
+            layout=name, x=c3_x, y=loc_map_y + loc_map_h + 1.6 * u, width=c3_w, height=ftr_h - loc_map_h - 6.0 * u,
+            text=loc_cap, item_id="ftr_loc_caption",
+            size=5.2 * u, color="#6e685f", font="DejaVu Sans",
+            align="left", valign="top", padding=0.0,
+        )
+
+        # Column 4: Scale Title + Alternating Box Scale Bar + Technical Metadata
+        _lt.add_layout_text(
+            layout=name, x=c4_x, y=fy, width=c4_w, height=3.8 * u,
+            text=f"{scale_word}  1 : {scale_fmt}", item_id="ftr_scale_title",
+            size=5.6 * u, color="#7c756b", font="DejaVu Sans", bold=True,
+            letter_spacing=0.8 * u, align="left", valign="top", padding=0.0,
+        )
+        _lt.add_layout_scalebar(
+            layout=name, x=c4_x, y=fy + 5.2 * u, item_id="ftr_scalebar", map_id="main_map",
+            style="Single Box", segments=3, max_width=c4_w * 0.92, height=1.7 * u,
+            font_size=5.5 * u, color="#23201d", secondary_color=bg_hex,
+            background="none", frame_color="none",
+        )
+        meta_lines = kwargs.get("meta_lines")
+        if not meta_lines:
+            crs_desc = p.crs().description() or kpis["crs_authid"]
+            cred_line = credits or "Copernicus DEM GLO-30m / OpenStreetMap"
+            meta_lines = [
+                f"Sistem koordinat: {crs_desc}",
+                f"Data: {cred_line}",
+                f"Ukuran kertas: {eff_page_size} · Resolusi 300 dpi",
+            ]
+        meta_txt = "\n".join(str(line) for line in meta_lines)
+        _lt.add_layout_text(
+            layout=name, x=c4_x, y=fy + 14.8 * u, width=c4_w, height=ftr_h - 14.8 * u,
+            text=meta_txt, item_id="ftr_meta",
+            size=5.1 * u, color="#6e685f", font="DejaVu Sans",
+            align="left", valign="top", padding=0.0,
+        )
+
+        lay.refresh()
+        return {"layout": name, "theme": style_theme, "page_mm": [W, H], "main_map_scale": main_scale}
+
+    # =========================================================================
+    # THEME 5F3: EDITORIAL STORYTELLING ATLAS (Oguzhan Kose 30DMC Narrative Style:
+    # light/dark/ocean modes, serif headline + deck, wide hero map or 3D scene,
+    # optional embedded SVG chart (profile/timeline/bars/radial_cycle), floating credits)
+    # =========================================================================
+    if is_editorial_story:
+        from . import layout_tools as _lt
+
+        mode_key = str(kwargs.get("mode") or "light").strip().lower()
+        palettes = {
+            "light": ("#f6f4ee", "#1c1917", "#57534e", "#d6d3cd", "#b45309"),
+            "dark": ("#0b1220", "#f8fafc", "#94a3b8", "#1e293b", "#38bdf8"),
+            "ocean": ("#d5e7f2", "#1e293b", "#475569", "#94b8d1", "#7c2d64"),
+        }
+        bg_hex, ink, muted, rule_col, accent = palettes.get(mode_key, palettes["light"])
+        bg_hex = str(kwargs.get("background") or bg_hex)
+        accent = str(kwargs.get("accent_color") or accent)
+        u = min(W, H) / 210.0
+        m = 11.0 * u
+
+        _add_layout_card_shape(lay, 0, 0, W, H, fill=bg_hex, stroke="transparent", stroke_w=0, radius_mm=0)
+        _register_layout(mgr, lay)
+
+        hdr_h = 30.0 * u
+        chart_spec = kwargs.get("chart")
+        chart_h = (34.0 * u) if isinstance(chart_spec, dict) else 0.0
+        ftr_h = 7.5 * u
+
+        # Editorial Serif Headline + Narrative Deck
+        _lt.add_layout_text(
+            layout=name, x=m, y=m * 0.75, width=W - 2.0 * m, height=13.0 * u,
+            text=title or "Spatial Story", item_id="story_title",
+            size=22.0 * u, color=ink, font="DejaVu Serif", bold=False,
+            align="left", valign="middle", padding=0.0,
+        )
+        if subtitle:
+            _lt.add_layout_text(
+                layout=name, x=m, y=m * 0.75 + 13.5 * u, width=W * 0.76, height=13.0 * u,
+                text=subtitle, item_id="story_deck",
+                size=8.6 * u, color=muted, font="DejaVu Sans",
+                align="left", valign="top", padding=0.0,
+            )
+
+        # Hero Map (or embedded 3D scene PNG if scene_image provided)
+        my = m * 0.75 + hdr_h
+        mh = H - my - chart_h - ftr_h - m * 0.8
+        mw = W - 2.0 * m
+        scene_img = kwargs.get("scene_image")
+        main_scale = 0
+        if scene_img:
+            _lt.add_layout_picture(
+                layout=name, x=m, y=my, width=mw, height=mh,
+                path=scene_img, item_id="main_scene", fit="zoom",
+            )
+        else:
+            mp_res = _lt.add_layout_map(
+                layout=name, x=m, y=my, width=mw, height=mh, item_id="main_map",
+                extent_layer=extent_layer, bbox=bbox, bbox_crs=kwargs.get("bbox_crs"),
+                scale=kwargs.get("scale"), margin=0.04, layers=kwargs.get("main_layers"),
+                frame_color=rule_col, frame_width=0.25 if kwargs.get("frame", True) else 0.0,
+                background=bg_hex, grid=bool(grid), grid_interval=kwargs.get("grid_interval"),
+                grid_style="solid", grid_color=rule_col, grid_opacity=0.35,
+                rotation=kwargs.get("rotation"), cover=bool(kwargs.get("cover", False)),
+            )
+            main_scale = int(round(mp_res["scale"]))
+
+        # Optional Marginal Editorial SVG Chart (profile / timeline / bars / radial_cycle / sparkline)
+        if isinstance(chart_spec, dict):
+            _lt.add_layout_chart_svg(
+                layout=name, x=m, y=my + mh + 2.5 * u, width=mw, height=chart_h - 3.5 * u,
+                kind=chart_spec.get("kind", "profile"),
+                title=chart_spec.get("title", ""),
+                subtitle=chart_spec.get("subtitle", ""),
+                data=chart_spec.get("data", []),
+                color=chart_spec.get("color", accent),
+                secondary_color=chart_spec.get("secondary_color", "#2563eb"),
+                text_color=ink, muted_color=muted, item_id="story_chart",
+            )
+
+        # Clean Minimalist Footer Credits
+        cred_str = credits or f"CRS: {kpis['crs_authid']}"
+        _lt.add_layout_text(
+            layout=name, x=m, y=H - m * 0.65 - ftr_h, width=mw, height=ftr_h,
+            text=cred_str, item_id="story_credits",
+            size=6.2 * u, color=muted, font="DejaVu Sans",
+            align="left", valign="bottom", padding=0.0,
+        )
+        lay.refresh()
+        return {"layout": name, "theme": style_theme, "mode": mode_key, "page_mm": [W, H], "main_map_scale": main_scale}
 
     # =========================================================================
     # THEME 5G: TOURIST MAP A3 (Full Side-1 Map + Grid + Highlight Cards + Directory)
@@ -8095,6 +8562,7 @@ def exec_pyqgis(code):
 
 # ---------------------------------------------------------------- dispatch
 from . import layout_tools  # noqa: F401 - register layout composability tools
+from . import carto_tools  # noqa: F401 - register publication cartography & terrain tools
 
 
 def list_tools():

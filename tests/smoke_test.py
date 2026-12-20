@@ -843,8 +843,226 @@ tools.CANCEL_REQUESTED = False
 srv3._busy = False
 srv3._active_sock = None
 
+# Editorial relief, 3D cartography & Oguzhan Kose tools check
+for _new_t in (
+    "raster_class_stats",
+    "style_rule_based",
+    "style_figure_ground_mask",
+    "render_3d_relief_raster",
+    "style_3d_extrusion",
+    "render_3d_perspective_scene",
+    "style_glow",
+    "style_proportional",
+    "create_hexbin_grid",
+    "create_flow_lines",
+    "reproject_custom_projection",
+    "add_layout_swatch_table",
+    "add_layout_stacked_bar",
+    "add_layout_symbol_key",
+    "add_layout_3d_map",
+    "add_layout_view_cone",
+    "add_layout_leader_callout",
+    "add_layout_chart_svg",
+    "create_coastal_ripples",
+    "create_track_ribbons",
+    "normalize_tracks_to_origin",
+    "create_radial_glyphs",
+    "add_layout_colorbar_svg",
+    "warp_raster_custom_projection",
+    "add_layout_proportional_legend_svg",
+    "create_projected_graticule_grid",
+    "create_tapered_tracks",
+    "add_layout_custom_svg",
+    "add_layout_illustration",
+):
+    assert _new_t in tools.TOOLS, f"Missing new cartography/layout tool: {_new_t}"
+_eq_res = T("set_project_crs", {"crs": "equal_earth_pacific"})
+assert "eqearth" in str(_eq_res.get("crs", "")).lower() or "equal earth" in str(_eq_res.get("description", "")).lower()
+_ed_skills = T("list_skills", {"query": "buat peta 3d kemiringan lereng bromo oguzhan kose"})
+assert any(s["name"] == "editorial-relief-cartography" for s in _ed_skills)
+_ok_skills = T("list_skills", {"query": "replika peta semirip mungkin spilhaus goode oguzhankose"})
+assert any(s["name"] == "oguzhankose-cartography-mastery" for s in _ok_skills)
+
+# Verify new portfolio engine upgrades: goode_interrupted, clip_circle, overlay_layers, base_dem_layer
+import numpy as _np
+from qgis.core import QgsVectorLayer as _QgsVL, QgsFeature as _QgsFeat, QgsGeometry as _QgsGeom
+_dem_tmp_path = os.path.join(out, "test_dem_p3d.tif")
+_dd = _gdal.GetDriverByName("GTiff").Create(_dem_tmp_path, 16, 16, 1, _gdal.GDT_Float32)
+_dd.SetGeoTransform([115.18, 0.005, 0, -8.64, 0, -0.005])
+_dd.SetProjection(QgsProject.instance().crs().toWkt() if QgsProject.instance().crs().isGeographic() else "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433]]")
+_gx, _gy = _np.meshgrid(_np.linspace(0, 1, 16), _np.linspace(0, 1, 16))
+_dd.GetRasterBand(1).WriteArray((_np.sin(_gx * 3.14) * _np.sin(_gy * 3.14) * 500.0 + 10.0).astype(_np.float32))
+_dd = None
+T("add_raster_layer", {"path": _dem_tmp_path, "name": "test_dem_p3d"})
+
+_p3d_lyr = _QgsVL("Polygon?crs=EPSG:4326&field=h:double", "test_hex_p3d", "memory")
+_p3d_f = _QgsFeat(_p3d_lyr.fields())
+_p3d_f.setGeometry(_QgsGeom.fromWkt("POLYGON ((115.20 -8.68, 115.22 -8.68, 115.22 -8.66, 115.20 -8.66, 115.20 -8.68))"))
+_p3d_f.setAttributes([100.0])
+_p3d_lyr.dataProvider().addFeatures([_p3d_f])
+QgsProject.instance().addMapLayer(_p3d_lyr)
+_p3d_out = os.path.join(out, "test_p3d.png")
+_p3d_res = T("render_3d_perspective_scene", {
+    "mode": "columns",
+    "layer": "test_hex_p3d",
+    "height_field": "h",
+    "base_dem_layer": "test_dem_p3d",
+    "bg_mode": "studio_white",
+    "width_px": 400,
+    "height_px": 300,
+    "dof": False,
+    "project_points": [{"name": "Denpasar", "x": 115.21, "y": -8.67}],
+    "points_crs": "EPSG:4326",
+    "output_path": _p3d_out,
+})
+assert "projected_points" in _p3d_res and len(_p3d_res["projected_points"]) == 1 and _p3d_res.get("base_dem") is True
+_pp = _p3d_res["projected_points"][0]
+assert _pp["name"] == "Denpasar" and 0.0 <= _pp["norm"][0] <= 1.0 and 0.0 <= _pp["norm"][1] <= 1.0
+
+# Verify mode='terrain' with overlay_layers & float_shadow
+_ov_line = _QgsVL("LineString?crs=EPSG:4326&field=nm:string", "test_ov_line", "memory")
+_ov_f = _QgsFeat(_ov_line.fields())
+_ov_f.setGeometry(_QgsGeom.fromWkt("LINESTRING (115.19 -8.69, 115.24 -8.65)"))
+_ov_f.setAttributes(["fault"])
+_ov_line.dataProvider().addFeatures([_ov_f])
+QgsProject.instance().addMapLayer(_ov_line)
+_terr_out = os.path.join(out, "test_terr_ov.png")
+_terr_res = T("render_3d_perspective_scene", {
+    "mode": "terrain",
+    "layer": "test_dem_p3d",
+    "bg_mode": "studio_white",
+    "float_shadow": True,
+    "sea_cutout": True,
+    "sea_level": 20.0,
+    "ocean_peel_flanks": True,
+    "lighting_preset": "abyssal",
+    "overlay_layers": [{"layer": "test_ov_line", "color": "#ef4444", "glow": True, "extrude_height": 0.04}],
+    "width_px": 400,
+    "height_px": 300,
+    "dof": False,
+    "output_path": _terr_out,
+})
+assert os.path.isfile(_terr_out) and _terr_res["lighting_preset"] == "abyssal"
+
+# Verify warp_raster_custom_projection, create_flow_lines(mode='bundled'), add_layout_proportional_legend_svg
+_wr_res = T("warp_raster_custom_projection", {
+    "raster_layer": "test_dem_p3d", "projection": "authagraph_approx",
+    "output_name": "wr_test", "width_px": 400, "height_px": 250, "drop_shadow": True,
+})
+assert os.path.isfile(_wr_res["path"])
+_bf_res = T("create_flow_lines", {
+    "layer_name": "bundled_test", "mode": "bundled",
+    "waypoints": [[29.3, 41.4], [29.05, 41.15], [28.4, 40.8]],
+    "spread": 0.25, "strands": 12,
+})
+assert _bf_res["flows_created"] == 12
+
+# Verify v3 tools & modes: create_projected_graticule_grid, create_tapered_tracks, miller_peel_3lobe, smooth_band, enduro_rings, full_bleed/pin_style
+_pg_res = T("create_projected_graticule_grid", {
+    "raster_layer": "test_dem_p3d", "output_name": "pgrid_test",
+    "step_deg": 20.0, "target_crs": "ESRI:54099", "skip_nodata": False,
+    "sea_ice_lat_n": 76, "stops": [{"max": 100, "color": "#a8c6d8", "label": "Low"}, {"max": None, "color": "#d95f43", "label": "High"}],
+})
+assert _pg_res["cells"] > 10
+_mf_res = T("create_tapered_tracks", {"layer_name": "mf_test", "mode": "motion_fade", "track_layer": "test_ov_line", "n_bins": 4})
+assert _mf_res["segments_created"] >= 4
+_br_res = T("create_tapered_tracks", {
+    "layer_name": "br_test", "mode": "braided_rope",
+    "waypoints": [[29.4, 41.6], [29.1, 41.2], [28.6, 40.8], [27.1, 40.4]],
+    "spreads": [0.5, 0.04, 0.45, 0.06], "strands": 20, "twist_idx": 1, "bulge_idx": 2, "jitter": 0.01,
+})
+assert _br_res["strands"] == 20
+_mp_res = T("reproject_custom_projection", {
+    "projection": "miller_peel_3lobe", "layer": "test_hex_p3d",
+    "include_ocean_frame": True, "include_graticule": True,
+})
+assert _mp_res.get("ocean_frame_layer") == "ocean_frame_miller_peel_3lobe" and _mp_res.get("features_warped") == 1
+_sb_res = T("create_radial_glyphs", {
+    "output_name": "rg_smooth_test", "radius": 0.05, "style": "smooth_band",
+    "regions": [{"name": "S1", "x": 115.2, "y": -8.6, "outer": [1, 3, 2, 4, 1], "inner": [2, 1, 3, 2, 4]}],
+})
+assert _sb_res["glyphs"] == 1 and _sb_res["features"] == 3
+_er_pt = _QgsVL("LineString?crs=EPSG:4326&field=v:double", "test_loop_er", "memory")
+_er_f = _QgsFeat(_er_pt.fields())
+_er_f.setGeometry(_QgsGeom.fromWkt("LINESTRING (115.19 -8.69, 115.22 -8.69, 115.22 -8.66, 115.19 -8.66, 115.19 -8.69)"))
+_er_f.setAttributes([12.0])
+_er_pt.dataProvider().addFeatures([_er_f])
+QgsProject.instance().addMapLayer(_er_pt)
+_er_res = T("create_track_ribbons", {
+    "track_layer": "test_loop_er", "output_name": "er_test", "mode": "enduro_rings",
+    "value_field": "v", "ring_offsets": [0.002, 0.004, 0.006], "hr_base_offset": 0.008, "hr_max_length": 0.005, "spacing": 0.004,
+})
+assert _er_res["features"] >= 10
+_fb_pt = _QgsVL("Point?crs=EPSG:4326&field=h:double&field=lbl:string", "test_pins_fb", "memory")
+_fb_f = _QgsFeat(_fb_pt.fields())
+_fb_f.setGeometry(_QgsGeom.fromWkt("POINT (115.21 -8.67)"))
+_fb_f.setAttributes([1.4, "1999 7.4"])
+_fb_pt.dataProvider().addFeatures([_fb_f])
+QgsProject.instance().addMapLayer(_fb_pt)
+_fb_out = os.path.join(out, "test_fb_pins.png")
+_fb_res = T("render_3d_perspective_scene", {
+    "mode": "terrain", "layer": "test_dem_p3d", "full_bleed": True, "water_ripples": True,
+    "sea_level": 20.0, "lighting_preset": "twilight",
+    "overlay_layers": [{"layer": "test_pins_fb", "color": "#f59e0b", "glow": True, "pin_style": "lollipop", "pin_height_field": "h", "pin_label_field": "lbl"}],
+    "width_px": 400, "height_px": 300, "dof": False, "output_path": _fb_out,
+})
+assert os.path.isfile(_fb_out)
+QgsProject.instance().removeMapLayer(_er_pt.id())
+QgsProject.instance().removeMapLayer(_fb_pt.id())
+
+# Verify goode_interrupted & include_ocean_frame
+_gi_res = T("reproject_custom_projection", {
+    "projection": "goode_interrupted",
+    "layer": "test_hex_p3d",
+    "include_ocean_frame": True,
+    "include_graticule": True,
+})
+assert _gi_res.get("ocean_frame_layer") == "ocean_frame_goode_interrupted" and _gi_res.get("features_warped") == 1
+
+# Verify create_radial_glyphs, normalize_tracks_to_origin, create_track_ribbons, create_coastal_ripples
+_nt_res = T("normalize_tracks_to_origin", {"track_layer": "test_ov_line", "output_name": "norm_ov_test"})
+assert _nt_res["tracks_normalized"] == 1
+_tr_res = T("create_track_ribbons", {"track_layer": "test_ov_line", "output_name": "rib_ov_test", "mode": "perpendicular_bars", "spacing": 0.02, "max_length": 0.01})
+assert _tr_res["features"] >= 2
+_cr_res = T("create_coastal_ripples", {"land_layer": "test_hex_p3d", "output_name": "rip_test", "distances": [0.01, 0.02]})
+assert _cr_res["rings"] == 2 and _cr_res["features"] >= 2
+_rg_res = T("create_radial_glyphs", {"output_name": "rg_test", "radius": 0.05, "regions": [{"name": "R1", "x": 115.2, "y": -8.6, "outer": [1, 3, 2, 4, 1], "inner": [2, 1, 3, 2, 4]}]})
+assert _rg_res["glyphs"] == 1 and _rg_res["features"] == 3
+
+T("create_blank_layout", {"name": "VC_Anchor_Test", "page_size": "A4", "orientation": "portrait"})
+T("add_layout_map", {"layout": "VC_Anchor_Test", "x": 130, "y": 10, "width": 50, "height": 30, "item_id": "vc_mini", "extent_layer": "test_hex_p3d"})
+T("add_layout_map", {"layout": "VC_Anchor_Test", "x": 20, "y": 20, "width": 45, "height": 45, "item_id": "vc_circle", "extent_layer": "test_hex_p3d", "clip_circle": True, "clip_border_color": "#0f172a"})
+T("add_layout_colorbar_svg", {"layout": "VC_Anchor_Test", "x": 20, "y": 80, "width": 60, "height": 14, "title": "Anomaly", "mode": "continuous", "zero_tick": 0.5, "stops": [{"label": "-2", "color": "#2b83ba"}, {"label": "0", "color": "#ffffff"}, {"label": "+2", "color": "#d7191c"}]})
+T("add_layout_chart_svg", {"layout": "VC_Anchor_Test", "x": 20, "y": 105, "width": 80, "height": 32, "kind": "dot_pile", "data": [{"label": "Null", "count": 1200, "color": "#b45309", "shape": "triangle"}]})
+T("add_layout_chart_svg", {"layout": "VC_Anchor_Test", "x": 110, "y": 105, "width": 70, "height": 28, "kind": "barcode_fan", "style": "barcode", "data": [{"value": 0.3, "color": "#f59e0b"}, {"value": 0.9, "color": "#2563eb"}]})
+T("add_layout_proportional_legend_svg", {"layout": "VC_Anchor_Test", "x": 110, "y": 140, "width": 60, "height": 30, "kind": "nested_circles", "title": "MW"})
+T("add_layout_proportional_legend_svg", {"layout": "VC_Anchor_Test", "x": 20, "y": 140, "width": 70, "height": 30, "kind": "column_scale", "title": "mm"})
+T("add_layout_leader_callout", {"layout": "VC_Anchor_Test", "x": 20, "y": 175, "width": 48, "height": 14, "anchor_x": 85, "anchor_y": 195, "title": "Line 1\nLine 2", "subtitle": "Sub A\nSub B", "curved": True, "arrow": True})
+_cs_ring = T("add_layout_custom_svg", {"layout": "VC_Anchor_Test", "x": 120, "y": 175, "width": 52, "height": 52, "preset": "key_ring_clock", "item_id": "cs_ring_t"})
+assert os.path.isfile(_cs_ring["path"])
+_cs_leg = T("add_layout_custom_svg", {"layout": "VC_Anchor_Test", "x": 20, "y": 200, "width": 72, "height": 44, "preset": "editorial_legend_card", "params": {"title": "LEGEND", "sections": [{"heading": "Group", "rows": [{"kind": "dot_pair", "color": "#1d5fa3", "label": "Finds"}]}]}})
+assert os.path.isfile(_cs_leg["path"])
+_cs_sb = T("add_layout_custom_svg", {"layout": "VC_Anchor_Test", "x": 100, "y": 235, "width": 60, "height": 18, "preset": "scale_bar_editorial", "params": {"labels": ["0", "500", "1,000 km"], "north_arrow": True}})
+assert os.path.isfile(_cs_sb["path"])
+from PIL import Image as _PILImg
+_art_tmp = os.path.join(out, "test_white_art.png")
+_im_t = _PILImg.new("RGB", (64, 64), (255, 255, 255))
+for _xx in range(20, 44):
+    for _yy in range(20, 44):
+        _im_t.putpixel((_xx, _yy), (30, 50, 70))
+_im_t.save(_art_tmp)
+_ill_res = T("add_layout_illustration", {"layout": "VC_Anchor_Test", "x": 150, "y": 20, "width": 30, "height": 30, "image_path": _art_tmp, "remove_bg": "white", "caption": "Test art"})
+assert os.path.isfile(_ill_res["path"]) and _ill_res["remove_bg"] == "white"
+_vc_res = T("add_layout_view_cone", {
+    "layout": "VC_Anchor_Test", "map_id": "vc_mini", "camera_xy": [115.21, -8.675], "camera_crs": "EPSG:4326",
+    "heading": 0.0, "fov": 50.0, "label": "direction of map view", "north_label": "N", "item_id": "vc_anchored",
+})
+assert _vc_res.get("anchored_to") == "vc_mini" and "camera_mm" in _vc_res
+QgsProject.instance().removeMapLayer(_p3d_lyr.id())
+QgsProject.instance().removeMapLayer(_ov_line.id())
+
 print("tools count check:", len(tools.TOOLS))
-assert len(tools.TOOLS) == 72, f"Expected 72 tools, got {len(tools.TOOLS)}"
+assert len(tools.TOOLS) == 101, f"Expected 101 tools, got {len(tools.TOOLS)}"
 
 # Qt5 / Qt6 GUI lifecycle check (AIAgentPlugin, AgentDock, dialogs, theme, eventFilter)
 from qgis.PyQt.QtCore import Qt as _Qt, QEvent as _QEvent
