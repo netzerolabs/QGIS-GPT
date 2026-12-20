@@ -3954,8 +3954,8 @@ def create_styled_layout(name="Map", style_theme="planning_official", title="", 
         mgr.removeLayout(old)
 
     th = (style_theme or "planning_official").lower()
-    is_editorial_topographic = th in ("editorial_topographic", "topographic_series", "slope_atlas", "oguzhan_editorial", "editorial_relief")
-    is_editorial_story = th in ("editorial_story", "oguzhan_story", "narrative_atlas", "story_poster", "data_story")
+    is_editorial_topographic = th in ("editorial_topographic", "topographic_series", "slope_atlas", "editorial_relief")
+    is_editorial_story = th in ("editorial_story", "narrative_atlas", "story_poster", "data_story")
     is_tourist_map = th in ("tourist_map_a3", "tourist_map", "city_tourist_map", "travel_map", "guide_map")
     is_stepped_booklet = th in ("stepped_booklet_a3", "stepped_booklet", "booklet_a3", "folded_booklet", "stepped_tab")
     eff_page_size = page_size or ("A3" if (is_tourist_map or is_stepped_booklet) else "A4")
@@ -5573,7 +5573,7 @@ def create_styled_layout(name="Map", style_theme="planning_official", title="", 
         return {"layout": name, "theme": style_theme, "page_mm": [W, H], "main_map_scale": main_scale}
 
     # =========================================================================
-    # THEME 5F3: EDITORIAL STORYTELLING ATLAS (Oguzhan Kose 30DMC Narrative Style:
+    # THEME 5F3: EDITORIAL STORYTELLING ATLAS (Narrative Data-Journalism Style:
     # light/dark/ocean modes, serif headline + deck, wide hero map or 3D scene,
     # optional embedded SVG chart (profile/timeline/bars/radial_cycle), floating credits)
     # =========================================================================

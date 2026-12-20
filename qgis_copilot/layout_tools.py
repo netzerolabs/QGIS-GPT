@@ -1901,7 +1901,7 @@ def add_layout_3d_map(
 
 
 @tool(
-    "Add an editorial 3D camera 'direction of map view' indicator (Oguzhan Kose style): "
+    "Add an editorial 3D camera 'direction of map view' indicator: "
     "a crisp tilted north arrow plus a translucent view-cone wedge showing camera heading & field of view. "
     "When map_id and camera_xy are supplied, locks the cone origin mathematically onto that locator map.",
     {
@@ -2048,7 +2048,7 @@ def add_layout_view_cone(
 
 
 @tool(
-    "Add a minimalist editorial leader-line callout (Oguzhan Kose style): bold accented multi-line title + "
+    "Add a minimalist editorial leader-line callout: bold accented multi-line title + "
     "crisp multi-line subtitle + straight or curved quadratic Bezier stem ending in a dot or arrowhead on the feature.",
     {
         "layout": S("string", ""),
@@ -2293,7 +2293,7 @@ def add_layout_colorbar_svg(
 
 @tool(
     "Add a publication-grade editorial vector SVG chart directly into a print layout "
-    "(Oguzhan Kose data-storytelling style). Supports 7 chart kinds: "
+    "(editorial data-storytelling style). Supports 7 chart kinds: "
     "'profile' (elevation / plume / telemetry area curve), "
     "'timeline' (chronological event strip, e.g. fault ruptures or storm days), "
     "'bars' (vertical distribution / missing-data pile histogram), "

@@ -4,7 +4,7 @@ qgisMinimumVersion=3.34
 qgisMaximumVersion=4.99
 description=Autonomous AI cartography and spatial analysis copilot driven via Model Context Protocol (MCP) and AI CLIs.
 about=Connects QGIS to autonomous AI agents (Google Antigravity agy, Claude Code, Gemini CLI, OpenAI Codex) via the Model Context Protocol (MCP). Features 101 deep QGIS tools (STAC, COG streaming, Overture Maps DuckDB spatial SQL, 440+ Processing algorithms, 3D perspective terrain & extruded hex scenes, custom world projections, curved graticule grids, tapered flow tracks, editorial SVG & illustration layout composition, sampling grid classification, GCP Helmert georeferencing, vector graphic/QR generation, alpha-numeric reference grids, and themed + A3 folded booklet print layouts) paired with 64 GIS domain skills.
-version=1.2.0
+version=1.2.1
 author=M. Randy Aswin
 email=mrandyaswin@gmail.com
 homepage=https://github.com/randyaswin/qgis-copilot
@@ -16,10 +16,10 @@ experimental=False
 deprecated=False
 has_processing_provider=False
 icon=icon.svg
-changelog=1.2.0:
+changelog=1.2.1:
     - Expanded MCP catalog from 72 to 101 deep QGIS tools: added qgis_copilot/carto_tools.py (3D oblique terrain & extruded hex scenes with monolith/lollipop/flame pins and draped textures, custom world projections including Spilhaus/3-lobe Miller/AuthaGraph approx, curved quad graticule grids, motion-fade & braided rope tracks, hexbin/radial/enduro ribbons, Flannery proportional, glow, spotlight mask, and rule-based styling).
     - Added editorial print layout tools in layout_tools.py: add_layout_custom_svg (key_ring_clock, editorial_legend_card, stratigraphic_column, scale_bar_editorial, archival_crest presets), add_layout_illustration (normalized cropping, smooth alpha background removal, rounded corners, frames & captions), upgraded curved Bezier/arrow add_layout_leader_callout, add_layout_chart_svg, add_layout_colorbar_svg, add_layout_proportional_legend_svg, add_layout_symbol_key, add_layout_view_cone, and polar CRS support (map_crs) on add_layout_map.
-    - Added 2 new custom cartography skills (64 GIS skills total: 30 custom + 34 vendored): editorial-relief-cartography and oguzhankose-cartography-mastery, plus Strict Rules #0-#2 in AGENT.md/prompts.py enforcing geometry fidelity, in-map completeness, and 6-zone editorial composition.
+    - Added 2 new custom cartography skills (64 GIS skills total: 30 custom + 34 vendored): editorial-relief-cartography and editorial-cartography-mastery, plus Strict Rules #0-#2 in AGENT.md/prompts.py enforcing geometry fidelity, in-map completeness, and 6-zone editorial composition.
     - Cleaned Bandit B110/B112 bare exception handlers in carto_tools.py and layout_tools.py with LOGGER.debug() logging for plugins.qgis.org compliance.
     - Added 31 original documented map samples with copy-paste prompts, AI model credits, and honest data disclosures in docs/samples/README.md.
 1.1.10:

@@ -843,7 +843,7 @@ tools.CANCEL_REQUESTED = False
 srv3._busy = False
 srv3._active_sock = None
 
-# Editorial relief, 3D cartography & Oguzhan Kose tools check
+# Editorial relief, 3D cartography & publication layout tools check
 for _new_t in (
     "raster_class_stats",
     "style_rule_based",
@@ -878,10 +878,10 @@ for _new_t in (
     assert _new_t in tools.TOOLS, f"Missing new cartography/layout tool: {_new_t}"
 _eq_res = T("set_project_crs", {"crs": "equal_earth_pacific"})
 assert "eqearth" in str(_eq_res.get("crs", "")).lower() or "equal earth" in str(_eq_res.get("description", "")).lower()
-_ed_skills = T("list_skills", {"query": "buat peta 3d kemiringan lereng bromo oguzhan kose"})
+_ed_skills = T("list_skills", {"query": "buat peta 3d kemiringan lereng bromo editorial relief"})
 assert any(s["name"] == "editorial-relief-cartography" for s in _ed_skills)
-_ok_skills = T("list_skills", {"query": "replika peta semirip mungkin spilhaus goode oguzhankose"})
-assert any(s["name"] == "oguzhankose-cartography-mastery" for s in _ok_skills)
+_ok_skills = T("list_skills", {"query": "peta editorial spilhaus goode editorial cartography mastery"})
+assert any(s["name"] == "editorial-cartography-mastery" for s in _ok_skills)
 
 # Verify new portfolio engine upgrades: goode_interrupted, clip_circle, overlay_layers, base_dem_layer
 import numpy as _np
