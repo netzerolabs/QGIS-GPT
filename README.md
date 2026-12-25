@@ -1,3 +1,9 @@
+# QGIS-GPT · ChatGPT × QGIS Desktop
+
+[Hướng dẫn cài plugin ChatGPT bằng Secure MCP Tunnel](CHATGPT.md) · [MCP adapter](chatgpt_mcp.py)
+
+Private stdio integration with live tool discovery, read-only defaults and optional desktop approval for QGIS operations. Based on QGIS Copilot below.
+
 # QGIS Copilot
 
 [![QGIS Version](https://img.shields.io/badge/QGIS-3.34%2B%20%7C%204.x-589632.svg?logo=qgis&logoColor=white)](https://qgis.org/)
